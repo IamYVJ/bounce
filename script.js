@@ -493,7 +493,7 @@
     var tx = ball.x - VW * 0.42 + ball.vx * 0.25, ty = ball.y - VH * 0.55;
     var maxX = L.w * T - VW, maxY = L.h * T - VH;
     tx = maxX < 0 ? maxX / 2 : clamp(tx, 0, maxX);
-    ty = maxY < 0 ? maxY / 2 : clamp(ty, 0, maxY);
+    ty = maxY < 0 ? maxY * 0.65 : clamp(ty, 0, maxY); // short levels sit low in a tall view
     if (snap) { cam.x = tx; cam.y = ty; return; }
     cam.x += (tx - cam.x) * (1 - Math.exp(-8 * dt));
     cam.y += (ty - cam.y) * (1 - Math.exp(-6 * dt));
@@ -513,13 +513,24 @@
   function resize() {
     var top = $('top').offsetHeight, hint = $('hint').offsetHeight;
     var tb = touchBar.classList.contains('on') ? touchBar.offsetHeight + 16 : 0;
-    var availH = window.innerHeight - top - hint - tb - 72;
+    var slack = window.innerWidth <= 600 ? 40 : 72;
+    var availH = Math.max(200, window.innerHeight - top - hint - tb - slack);
     var wrapW = $('top').clientWidth; // header spans the content box (no padding)
-    var cssW = Math.max(280, Math.min(wrapW, availH * 5 / 3, 1100));
-    var cssH = cssW * 3 / 5, dpr = window.devicePixelRatio || 1;
+    var cssW, cssH, dpr = window.devicePixelRatio || 1;
+    if (wrapW / availH < 1.25) {
+      // Portrait / narrow: fill the screen with a taller, narrower view of the world.
+      cssW = Math.max(240, wrapW);
+      cssH = Math.min(availH, cssW * 1.7);
+      VW = 352; VH = Math.round(VW * cssH / cssW);
+    } else {
+      cssW = Math.max(280, Math.min(wrapW, availH * 5 / 3, 1100));
+      cssH = cssW * 3 / 5;
+      VW = 640; VH = 384;
+    }
     stage.style.width = cssW + 'px'; stage.style.height = cssH + 'px';
     canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
     scale = canvas.width / VW;
+    updateCam(0, true);
   }
 
   function draw() {

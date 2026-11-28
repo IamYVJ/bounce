@@ -171,9 +171,17 @@ canvas {
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 600px) {
-  .top { flex-direction: column; align-items: flex-start; }
-  .hud { gap: var(--s4); }
-  .hint { display: none; }
+  .app { gap: var(--s2); padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+                                  max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .top { display: grid; grid-template-columns: 1fr auto; gap: var(--s2) var(--s3); align-items: center; padding-bottom: var(--s2); }
+  .wordmark { grid-column: 1; grid-row: 1; }
+  .tools { grid-column: 2; grid-row: 1; gap: var(--s3); }
+  .hud { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: var(--s2); }
+  .hint, .visits { display: none; }
+  .overlay { padding: var(--s5) var(--s4); gap: var(--s3); }
+  .tbtn { width: 72px; height: 72px; }
+  .tbtn--jump { width: 88px; height: 88px; }
+  .touch { margin-top: auto; padding-bottom: var(--s2); }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .app { gap: var(--s2); padding-top: var(--s2); }
