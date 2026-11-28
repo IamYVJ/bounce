@@ -157,6 +157,8 @@ canvas {
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 .touch.on { display: flex; }
+.touch.swap { flex-direction: row-reverse; }
+.touch__swap { align-self: flex-end; margin-bottom: var(--s2); }
 .touch__group { display: flex; gap: var(--s3); }
 .tbtn {
   width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;

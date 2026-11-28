@@ -758,6 +758,12 @@
     setTheme(th);
     setMuted(muted);
     bindTouch();
+    function applySwap(v) {
+      touchBar.classList.toggle('swap', v); $('b-swap').setAttribute('aria-pressed', v ? 'true' : 'false');
+      store.set('swap', v ? '1' : '0');
+    }
+    applySwap(store.get('swap', '0') === '1');
+    $('b-swap').addEventListener('click', function () { applySwap(!touchBar.classList.contains('swap')); });
 
     bind('b-play', function () { startRun(Math.min(unlocked, LEVELS.length) - 1); });
     bind('b-new', function () { startRun(0); });
