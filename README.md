@@ -65,7 +65,7 @@ Levels live in [`levels.js`](levels.js) (modern) and [`levels-retro.js`](levels-
 | `B` | bounce block | `x` / `y` | patroller (horizontal / vertical) |
 | `^` / `v` | floor / ceiling spike | `S` / `E` | start / exit |
 
-Dev flags (on `modern.html` / `retro.html`): `?level=N` jumps straight to a level, `?debug` shows hitboxes and FPS.
+Dev flags (on `modern.html` / `retro.html`): `?level=N` jumps straight to a level, `?debug` shows the FPS counter, `?hitboxes` outlines the ball and spike hitboxes.
 
 ## Deploy
 

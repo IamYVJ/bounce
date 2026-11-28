@@ -36,6 +36,7 @@
   var SCORE = { ring: 100, clear: 1000, timePer: 20, flawless: 500, lifeBonus: 500 };
   var params = new URLSearchParams(location.search);
   var DEBUG = params.has('debug');
+  var HITBOXES = params.has('hitboxes');
 
   /* 2. STORAGE --------------------------------------------------------- */
   var store = {
@@ -550,6 +551,7 @@
   }
   function resize() {
     var top = $('top').offsetHeight, hint = $('hint').offsetHeight;
+    var fine = $('fine').offsetHeight; if (fine) hint += fine + 8;
     var tb = touchBar.classList.contains('on') ? touchBar.offsetHeight + 16 : 0;
     var slack = window.innerWidth <= 600 ? 40 : 72;
     var availH = Math.max(200, window.innerHeight - top - hint - tb - slack);
@@ -682,7 +684,7 @@
       }
       ctx.globalAlpha = 1;
     });
-    if (DEBUG && ball) {
+    if (HITBOXES && ball) {
       ctx.strokeStyle = '#0a0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, 6.2832); ctx.stroke();
       L.spikes.forEach(function (s) { ctx.strokeRect(s.hx, s.hy, s.hw, s.hh); });
     }
@@ -860,14 +862,6 @@
     }
     var q = parseInt(params.get('level'), 10);
     if (q >= 1 && q <= LEVELS.length) startRun(q - 1);
-
-    // Optional visitor count (hidden unless the counter responds).
-    try {
-      fetch('https://yvj.goatcounter.com/counter/' + encodeURIComponent(location.pathname) + '.json')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) { if (j && j.count) { $('visit-count').textContent = j.count; $('visits').hidden = false; } })
-        .catch(function () {});
-    } catch (e) {}
   }
   init();
 })();

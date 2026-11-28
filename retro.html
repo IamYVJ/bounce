@@ -126,12 +126,15 @@
     </div>
 
     <p class="hint" id="hint">&larr; &rarr; / A D move &middot; hold &uarr; W Space to bounce higher &middot; P pause &middot; M mute</p>
-    <p class="visits" id="visits" hidden><span id="visit-count"></span> visits</p>
+    <footer class="fine" id="fine" hidden>
+      <p class="visitor-counter" hidden><span id="visitor-count" class="visitor-count">&mdash;</span> visitors</p>
+    </footer>
     <div class="sr" id="sr" aria-live="polite"></div>
   </main>
 
   <script src="levels-retro.js"></script>
   <script src="script.js"></script>
+  <script src="counter.js" defer></script>
 
   <!-- GoatCounter pageview beacon, shared across projects (counts are per-path). -->
   <script data-goatcounter="https://yvj.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
