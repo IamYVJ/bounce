@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F2ED" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Bounce, retro rules: a ball that never stops bouncing. Inflate it, deflate it, collect every ring. Plain HTML, CSS and JavaScript." />
+  <title>Bounce — Retro</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Apply the saved theme before first paint. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('bounce.theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-mode="retro">
+  <main class="app">
+    <header class="top" id="top">
+      <div class="brand"><h1 class="wordmark"><a href="./">Bounce</a></h1><span class="mode">Retro</span></div>
+      <div class="hud" id="hud">
+        <span class="hud__item"><span class="hud__k">Level</span><span class="hud__v" id="h-level">01</span></span>
+        <span class="hud__item" id="h-rings-wrap"><span class="hud__k">Rings</span><span class="hud__v" id="h-rings">0/0</span></span>
+        <span class="hud__item"><span class="hud__k">Score</span><span class="hud__v" id="h-score">000000</span></span>
+        <span class="hud__item"><span class="hud__k">Time</span><span class="hud__v" id="h-time">0:00</span></span>
+        <span class="hud__item"><span class="hud__k">Lives</span><span class="hud__v" id="h-lives">&#9679;&#9679;&#9679;</span></span>
+      </div>
+      <div class="tools">
+        <button type="button" class="link" id="b-pause">Pause</button>
+        <button type="button" class="link" id="b-mute" aria-pressed="false">Sound on</button>
+        <button type="button" class="link" id="b-theme">Theme: auto</button>
+      </div>
+    </header>
+
+    <section class="stage" id="stage" tabindex="-1">
+      <canvas id="game" role="img" aria-label="Bounce"></canvas>
+      <div class="toast" id="toast" aria-hidden="true"></div>
+
+      <!-- Menu -->
+      <div class="overlay" id="ov-menu" role="dialog" aria-modal="true" aria-labelledby="t-menu" hidden>
+        <h2 class="display" id="t-menu">Bounce</h2>
+        <p class="sub">Never stops bouncing. Inflate, deflate, find the way out.</p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="b-play" data-primary>Play</button>
+          <button type="button" class="btn" id="b-new" hidden>New game</button>
+        </div>
+        <div class="levels" id="levels" role="group" aria-label="Levels"></div>
+        <p class="label">Best <span class="num" id="best-menu">000000</span></p>
+      </div>
+
+      <!-- Level intro -->
+      <div class="overlay overlay--intro" id="ov-intro" hidden>
+        <p class="label">Level</p>
+        <div class="display numeral" id="in-num">01</div>
+        <h2 class="h2 italic" id="in-name">First Light</h2>
+        <p class="label" id="in-rings">8 rings</p>
+      </div>
+
+      <!-- Pause -->
+      <div class="overlay" id="ov-pause" role="dialog" aria-modal="true" aria-labelledby="t-pause" hidden>
+        <h2 class="h2" id="t-pause">Paused.</h2>
+        <div class="actions">
+          <button type="button" class="btn primary" id="b-resume" data-primary>Resume</button>
+          <button type="button" class="btn" id="b-restart">Restart level</button>
+          <button type="button" class="btn" id="b-menu1">Menu</button>
+        </div>
+      </div>
+
+      <!-- Level complete -->
+      <div class="overlay" id="ov-complete" role="dialog" aria-modal="true" aria-labelledby="t-complete" hidden>
+        <h2 class="h2" id="t-complete">Clear.</h2>
+        <dl class="table" id="cl-table"></dl>
+        <div class="actions">
+          <button type="button" class="btn primary" id="b-next" data-primary>Next</button>
+          <button type="button" class="btn" id="b-menu2">Menu</button>
+        </div>
+      </div>
+
+      <!-- Game over -->
+      <div class="overlay" id="ov-over" role="dialog" aria-modal="true" aria-labelledby="t-over" hidden>
+        <h2 class="h2" id="t-over">Out of lives.</h2>
+        <dl class="table" id="ov-table"></dl>
+        <p class="label accent" id="ov-new" hidden>New best</p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="b-retry" data-primary>Retry level</button>
+          <button type="button" class="btn" id="b-menu3">Menu</button>
+        </div>
+      </div>
+
+      <!-- Win -->
+      <div class="overlay" id="ov-win" role="dialog" aria-modal="true" aria-labelledby="t-win" hidden>
+        <h2 class="display display--sm" id="t-win">All eight.</h2>
+        <dl class="table" id="win-table"></dl>
+        <p class="label accent" id="win-new" hidden>New best</p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="b-again" data-primary>Play again</button>
+          <button type="button" class="btn" id="b-menu4">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="touch" id="touch">
+      <div class="touch__group">
+        <button type="button" class="tbtn" id="t-left" aria-label="Move left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button type="button" class="tbtn" id="t-right" aria-label="Move right">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+      <button type="button" class="link touch__swap" id="b-swap" aria-pressed="false">Swap sides</button>
+      <button type="button" class="tbtn tbtn--jump" id="t-jump" aria-label="Jump">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
+      </button>
+    </div>
+
+    <p class="hint" id="hint">&larr; &rarr; / A D move &middot; hold &uarr; W Space to bounce higher &middot; P pause &middot; M mute</p>
+    <p class="visits" id="visits" hidden><span id="visit-count"></span> visits</p>
+    <div class="sr" id="sr" aria-live="polite"></div>
+  </main>
+
+  <script src="levels-retro.js"></script>
+  <script src="script.js"></script>
+
+  <!-- GoatCounter pageview beacon, shared across projects (counts are per-path). -->
+  <script data-goatcounter="https://yvj.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

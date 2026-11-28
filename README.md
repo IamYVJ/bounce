@@ -1,7 +1,16 @@
 # Bounce
 
-A quiet, typographic ball-rolling game in eight levels. Collect every ring, find the way out.
+A quiet, typographic ball game in two versions. Collect every ring, find the way out.
 Built with plain HTML, CSS and JavaScript. No build step, no dependencies.
+
+The home page lets you choose:
+
+- **Modern** (`modern.html`): precise rolling and a proper jump. Eight levels.
+- **Retro** (`retro.html`): the ball never stops bouncing; hold jump to bounce higher. Pumps inflate
+  (big: bounces high, cannot fit narrow tunnels) or deflate (small: fits tunnels, bounces low) the
+  ball. Six levels.
+
+Both share the same look and the same engine (`script.js`); the mode is set by `data-mode` on `<body>`.
 
 [Play Now](https://iamyvj.github.io/bounce)
 
@@ -12,6 +21,7 @@ Inspired by the bouncing-ball platformers of early mobile phones. All art, level
 - Roll and bounce through each level. Collect **every ring** to open the exit, then reach it.
 - You have **3 lives** (max 5). Spikes and patrollers cost a life; falling out of the world does too.
 - **Checkpoints** (small flags) save your respawn point. Rings you already collected stay collected.
+- **Retro only:** circles with a plus inflate the ball, circles with a minus deflate it. Thick walls block a big ball; high walls need a big ball.
 - Pale blocks with an accent bar are **bounce blocks**. Roll or land on one to be launched upward.
 - Thin bars are **one-way platforms**: jump up through them, land on top.
 
@@ -22,13 +32,13 @@ Score: 100 per ring, +1000 per level, a time bonus against par, and +500 for a f
 | Action | Keyboard | Touch |
 | ------ | -------- | ----- |
 | Move | Arrow keys / A D | On-screen left / right |
-| Jump | Up / W / Space (hold to keep bouncing) | On-screen jump |
+| Jump (Retro: bounce higher) | Up / W / Space (hold to keep bouncing) | On-screen jump |
 | Pause | P or Esc | Pause link |
 | Mute | M | Sound link |
 
 ## Features
 
-- 8 hand-built levels with a gentle difficulty ramp; clearing a level unlocks the next.
+- 8 modern and 6 retro hand-built levels; clearing a level unlocks the next. Progress is saved per version.
 - Best score, unlocked levels, theme and sound preference saved in `localStorage`.
 - Light and dark themes (follows your system, with a manual toggle).
 - Responsive canvas, crisp on high-DPI screens; touch controls with safe-area support.
@@ -45,7 +55,7 @@ python -m http.server
 
 ## Level format
 
-Levels live in [`levels.js`](levels.js) as rows of text:
+Levels live in [`levels.js`](levels.js) (modern) and [`levels-retro.js`](levels-retro.js) (retro) as rows of text. Retro adds `P` (inflate pump) and `D` (deflate pump).
 
 | Char | Meaning | Char | Meaning |
 | ---- | ------- | ---- | ------- |
@@ -55,7 +65,7 @@ Levels live in [`levels.js`](levels.js) as rows of text:
 | `B` | bounce block | `x` / `y` | patroller (horizontal / vertical) |
 | `^` / `v` | floor / ceiling spike | `S` / `E` | start / exit |
 
-Dev flags: `?level=N` jumps straight to a level, `?debug` shows hitboxes and FPS.
+Dev flags (on `modern.html` / `retro.html`): `?level=N` jumps straight to a level, `?debug` shows hitboxes and FPS.
 
 ## Deploy
 

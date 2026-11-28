@@ -20,6 +20,19 @@
     COYOTE: 0.08, BUFFER: 0.12, INVULN: 1, PATROL: 70, ENEMY_R: 11,
     LIVES: 3, MAX_LIVES: 5
   };
+  // Mode: "modern" (precise platformer) or "retro" (always-bouncing ball, pumps change its size).
+  var MODE = document.body.getAttribute('data-mode') === 'retro' ? 'retro' : 'modern';
+  var RETRO = MODE === 'retro';
+  var PX = RETRO ? 'retro.' : '';
+  var SIZES = null;
+  if (RETRO) {
+    // The ball never rests: it hops constantly, and holding jump bounces it higher.
+    Object.assign(K, { GRAVITY: 1500, MAX_FALL: 800, PAD_V: 780, ACC_G: 900, ACC_A: 750, TURN: 1, DEC_G: 500, DRAG_A: 140, MAX_VX: 170, BUFFER: 0.15 });
+    SIZES = {
+      small: { r: 9, hop: 280, jump: 480 },
+      big: { r: 17, hop: 380, jump: 640 }
+    };
+  }
   var SCORE = { ring: 100, clear: 1000, timePer: 20, flawless: 500, lifeBonus: 500 };
   var params = new URLSearchParams(location.search);
   var DEBUG = params.has('debug');
@@ -47,7 +60,7 @@
   var keys = {}, touch = { l: false, r: false, j: false };
   var particles = [];
   var introT = 0, dyingT = 0, time = 0, exitHintT = 0, tick = 0;
-  var best = +store.get('best', 0), unlocked = Math.min(LEVELS.length, Math.max(1, +store.get('unlocked', 1)));
+  var best = +store.get(PX + 'best', 0), unlocked = Math.min(LEVELS.length, Math.max(1, +store.get(PX + 'unlocked', 1)));
   var scale = 1, col = {};
   var lastFocus = null;
 
@@ -148,7 +161,7 @@
     while (rows.length < 12) rows.unshift('');
     var w = 0; rows.forEach(function (r) { if (r.length > w) w = r.length; });
     var h = rows.length;
-    var o = { name: def.name, par: def.par, w: w, h: h, grid: [], rings: [], spikes: [], enemies: [], checks: [], lives: [], start: null, exit: null, ringsGot: 0, open: false, deaths: 0, check: null };
+    var o = { name: def.name, par: def.par, w: w, h: h, grid: [], rings: [], spikes: [], enemies: [], checks: [], lives: [], pumps: [], startSize: def.size, checkSize: null, start: null, exit: null, ringsGot: 0, open: false, deaths: 0, check: null };
     for (var r = 0; r < h; r++) {
       var line = [];
       for (var c = 0; c < w; c++) {
@@ -159,10 +172,12 @@
           case 'v': o.spikes.push({ c: c, r: r, up: false, hx: c * T + 7, hy: r * T, hw: 18, hh: 18 }); break;
           case 'o': o.rings.push({ x: cx, y: cy, got: false }); break;
           case '+': o.lives.push({ x: cx, y: cy, got: false }); break;
-          case '*': o.checks.push({ c: c, r: r, x: cx, y: r * T + T - K.R - 1, active: false }); break;
+          case '*': o.checks.push({ c: c, r: r, x: cx, yb: r * T + T, active: false }); break;
           case 'x': o.enemies.push({ axis: 'x', x: cx, y: cy, dir: 1, ang: 0 }); break;
           case 'y': o.enemies.push({ axis: 'y', x: cx, y: cy, dir: -1, ang: 0 }); break;
-          case 'S': o.start = { x: cx, y: r * T + T - K.R - 1 }; break;
+          case 'P': o.pumps.push({ x: cx, y: cy, size: 'big' }); break;
+          case 'D': o.pumps.push({ x: cx, y: cy, size: 'small' }); break;
+          case 'S': o.start = { x: cx, yb: r * T + T }; break;
           case 'E': o.exit = { x: cx, y: cy, c: c, r: r }; break;
         }
         line.push(cell);
@@ -170,7 +185,7 @@
       o.grid.push(line);
     }
     if (!o.start || !o.exit) console.warn('Level "' + def.name + '" needs exactly one S and one E.');
-    if (!o.start) o.start = { x: 48, y: 48 };
+    if (!o.start) o.start = { x: 48, yb: 96 };
     if (!o.exit) o.exit = { x: 80, y: 48, c: 2, r: 1 };
     return o;
   }
@@ -186,7 +201,7 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
   function contact(c, r, ch) {
-    var b = ball, BR = K.R;
+    var b = ball, BR = b.r;
     var rx = c * T, ry = r * T, hh = ch === '=' ? 8 : T;
     if (ch === '=' && (b.vy < 0 || b.prevY + BR > ry + 1)) return null;
     var cx = clamp(b.x, rx, rx + T), cy = clamp(b.y, ry, ry + hh);
@@ -231,12 +246,18 @@
     }
     if (ct.ny < -0.7) {
       b.grounded = true;
+      if (RETRO && ct.ch !== 'B') {
+        var z = SIZES[b.size];
+        if (b.jumpBuf > 0 || keys.jump || touch.j) { b.vy = -z.jump; b.jumpBuf = 0; sfx.jump(); }
+        else b.vy = -z.hop;
+        b.grounded = false; b.squash = 0.1;
+      }
       if (ct.ch === 'B') { b.vy = -K.PAD_V; b.grounded = false; b.coyote = 0; sfx.pad(); }
     }
   }
 
   function collide() {
-    var b = ball, BR = K.R;
+    var b = ball, BR = b.r;
     b.grounded = false;
     for (var pass = 0; pass < 3; pass++) {
       var c0 = Math.floor((b.x - BR) / T), c1 = Math.floor((b.x + BR) / T);
@@ -279,7 +300,7 @@
     }
 
     if (keys.jump || touch.j) b.jumpBuf = K.BUFFER;
-    if (b.jumpBuf > 0 && b.coyote > 0) {
+    if (!RETRO && b.jumpBuf > 0 && b.coyote > 0) {
       b.vy = -K.JUMP_V; b.jumpBuf = 0; b.coyote = 0; b.grounded = false; sfx.jump();
     }
 
@@ -293,13 +314,13 @@
     b.jumpBuf = Math.max(0, b.jumpBuf - STEP);
     b.invuln = Math.max(0, b.invuln - STEP);
     b.squash = Math.max(0, b.squash - STEP);
-    b.angle += b.vx * STEP / K.R;
+    b.angle += b.vx * STEP / b.r;
 
     updateEnemies();
     pickups();
     if (state !== 'playing') return;
 
-    if (b.y - K.R > L.h * T + 64) { die(); return; }
+    if (b.y - b.r > L.h * T + 64) { die(); return; }
     if (b.invuln <= 0 && hazards()) die();
   }
 
@@ -325,7 +346,7 @@
     for (i = 0; i < L.rings.length; i++) {
       o = L.rings[i]; if (o.got) continue;
       dx = b.x - o.x; dy = b.y - o.y;
-      if (dx * dx + dy * dy < (K.R + 8) * (K.R + 8)) {
+      if (dx * dx + dy * dy < (b.r + 8) * (b.r + 8)) {
         o.got = true; L.ringsGot++; run.score += SCORE.ring; sfx.ring(); burst(o.x, o.y);
         if (L.ringsGot === L.rings.length) {
           L.open = true; sfx.open(); announce('Exit open'); flashRings(); toast('Exit open');
@@ -341,12 +362,21 @@
         toast('Extra life');
       }
     }
+    if (RETRO) for (i = 0; i < L.pumps.length; i++) {
+      o = L.pumps[i];
+      dx = b.x - o.x; dy = b.y - o.y;
+      if (b.size !== o.size && Math.abs(dx) < 20 && Math.abs(dy) < 56) { // forgiving: also catches a high bounce
+        b.size = o.size; b.r = SIZES[o.size].r; b.squash = 0.12;
+        blip(o.size === 'big' ? 300 : 700, o.size === 'big' ? 700 : 300, 0.15, 'sine');
+        toast(o.size === 'big' ? 'Inflated' : 'Deflated');
+      }
+    }
     for (i = 0; i < L.checks.length; i++) {
       o = L.checks[i];
       if (Math.abs(b.x - o.x) < T / 2 && Math.abs(b.y - (o.r * T + T / 2)) < T) {
         if (L.check !== o) {
           L.checks.forEach(function (c) { c.active = false; });
-          o.active = true; L.check = o; sfx.check(); toast('Checkpoint');
+          o.active = true; L.check = o; L.checkSize = ball.size; sfx.check(); toast('Checkpoint');
         }
       }
     }
@@ -359,7 +389,7 @@
   }
 
   function hazards() {
-    var b = ball, rh = K.R - 2, i;
+    var b = ball, rh = b.r - 2, i;
     for (i = 0; i < L.spikes.length; i++) {
       var s = L.spikes[i];
       if (circleRect(b.x, b.y, rh, s.hx, s.hy, s.hw, s.hh)) return true;
@@ -389,7 +419,12 @@
 
   /* 10. GAME FLOW ------------------------------------------------------ */
   function newBall() {
-    return { x: L.start.x, y: L.start.y, vx: 0, vy: 0, prevX: 0, prevY: 0, grounded: false, wasGrounded: false,
+    var sz = RETRO ? (L.startSize || 'big') : null;
+    return newBallAt(L.start.x, L.start.yb, sz);
+  }
+  function newBallAt(x, yb, sz) {
+    var r = RETRO ? SIZES[sz].r : K.R;
+    return { size: sz, r: r, x: x, y: yb - r - 1, vx: 0, vy: 0, prevX: 0, prevY: 0, grounded: false, wasGrounded: false,
              coyote: 0, jumpBuf: 0, invuln: 0, squash: 0, angle: 0, alpha: 1, scale: 1 };
   }
   function loadLevel(i) {
@@ -439,14 +474,14 @@
   function afterDeath() {
     if (run.lives <= 0) { gameOver(); return; }
     var at = L.check || L.start;
-    ball = newBall(); ball.x = at.x; ball.y = at.y; ball.invuln = K.INVULN;
+    ball = newBallAt(at.x, at.yb, L.check ? L.checkSize : (L.startSize || 'big')); ball.invuln = K.INVULN;
     updateCam(0, true);
     state = 'playing'; accum = 0;
   }
   function gameOver() {
     state = 'over';
     var isNew = run.score > runStartBest && run.score > 0;
-    if (run.score > best) { best = run.score; store.set('best', best); }
+    if (run.score > best) { best = run.score; store.set(PX + 'best', best); }
     fillTable($('ov-table'), [['Score', fmt6(run.score)], ['Best', fmt6(best)]]);
     $('ov-new').hidden = !isNew;
     showOv('ov-over');
@@ -457,8 +492,8 @@
     var tb = Math.max(0, L.par - secs) * SCORE.timePer;
     var fl = L.deaths === 0 ? SCORE.flawless : 0;
     run.score += SCORE.clear + tb + fl;
-    if (run.score > best) { best = run.score; store.set('best', best); }
-    if (lvl + 1 < LEVELS.length && unlocked < lvl + 2) { unlocked = lvl + 2; store.set('unlocked', unlocked); }
+    if (run.score > best) { best = run.score; store.set(PX + 'best', best); }
+    if (lvl + 1 < LEVELS.length && unlocked < lvl + 2) { unlocked = lvl + 2; store.set(PX + 'unlocked', unlocked); }
     fillTable($('cl-table'), [
       ['Rings', L.ringsGot + '/' + L.rings.length],
       ['Time', fmtTime(secs) + (tb ? '  +' + tb : '')],
@@ -474,6 +509,9 @@
   function nextLevel() {
     if (lvl + 1 < LEVELS.length) { startLevel(lvl + 1); return; }
     state = 'win';
+    var words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+    var w = words[LEVELS.length] || String(LEVELS.length);
+    $('t-win').textContent = 'All ' + w + '.';
     var isNew = run.score > runStartBest;
     fillTable($('win-table'), [['Score', fmt6(run.score)], ['Best', fmt6(best)]]);
     $('win-new').hidden = !isNew;
@@ -578,6 +616,14 @@
       if (o.got) return;
       ctx.beginPath(); ctx.moveTo(o.x - 7, o.y); ctx.lineTo(o.x + 7, o.y); ctx.moveTo(o.x, o.y - 7); ctx.lineTo(o.x, o.y + 7); ctx.stroke();
     });
+    // pumps (retro): outlined disc, accent plus = inflate, minus = deflate
+    L.pumps.forEach(function (p) {
+      ctx.lineWidth = 2; ctx.strokeStyle = col.accent;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, 6.2832); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p.x - 5, p.y); ctx.lineTo(p.x + 5, p.y);
+      if (p.size === 'big') { ctx.moveTo(p.x, p.y - 5); ctx.lineTo(p.x, p.y + 5); }
+      ctx.stroke();
+    });
     // checkpoints
     L.checks.forEach(function (o) {
       var x = o.c * T + T / 2, y = o.r * T;
@@ -619,10 +665,10 @@
       else if (ball.invuln > 0) alpha = reduced ? 0.5 : (Math.floor(performance.now() / 62) % 2 ? 0.35 : 1);
       if (!reduced && ball.squash > 0) { var q = ball.squash / 0.12; sx = 1 + 0.12 * q; sy = 1 - 0.18 * q; }
       ctx.save(); ctx.globalAlpha = alpha;
-      ctx.translate(ball.x, ball.y + K.R * (1 - sy)); ctx.scale(sx, sy);
+      ctx.translate(ball.x, ball.y + ball.r * (1 - sy)); ctx.scale(sx, sy);
       ctx.rotate(ball.angle);
-      ctx.fillStyle = col.accent; ctx.beginPath(); ctx.arc(0, 0, K.R, 0, 6.2832); ctx.fill();
-      ctx.strokeStyle = col.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-K.R * 0.55, K.R * 0.3); ctx.lineTo(K.R * 0.55, K.R * 0.3); ctx.stroke();
+      ctx.fillStyle = col.accent; ctx.beginPath(); ctx.arc(0, 0, ball.r, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = col.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-ball.r * 0.55, ball.r * 0.3); ctx.lineTo(ball.r * 0.55, ball.r * 0.3); ctx.stroke();
       ctx.restore();
     }
     // particles
@@ -637,7 +683,7 @@
       ctx.globalAlpha = 1;
     });
     if (DEBUG && ball) {
-      ctx.strokeStyle = '#0a0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ball.x, ball.y, K.R, 0, 6.2832); ctx.stroke();
+      ctx.strokeStyle = '#0a0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, 6.2832); ctx.stroke();
       L.spikes.forEach(function (s) { ctx.strokeRect(s.hx, s.hy, s.hw, s.hh); });
     }
     ctx.restore();
@@ -807,7 +853,7 @@
             else break;
           }
         },
-        get: function () { return { state: state, x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy, rings: L.ringsGot, total: L.rings.length, lives: run.lives, score: run.score, grounded: ball.grounded, open: L.open }; },
+        get: function () { return { state: state, x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy, rings: L.ringsGot, total: L.rings.length, lives: run.lives, score: run.score, grounded: ball.grounded, open: L.open, size: ball.size, r: ball.r }; },
         start: function (i) { startRun(i); },
         key: function (k, v) { keys[k] = v; }
       };
