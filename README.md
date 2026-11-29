@@ -5,10 +5,10 @@ Built with plain HTML, CSS and JavaScript. No build step, no dependencies.
 
 The home page lets you choose:
 
-- **Modern** (`modern.html`): precise rolling and a proper jump. Eight levels.
+- **Modern** (`modern.html`): precise rolling and a proper jump. Twelve levels.
 - **Retro** (`retro.html`): the ball never stops bouncing; hold jump to bounce higher. Pumps inflate
   (big: bounces high, cannot fit narrow tunnels) or deflate (small: fits tunnels, bounces low) the
-  ball. Six levels.
+  ball. Ten levels.
 
 Both share the same look and the same engine (`script.js`); the mode is set by `data-mode` on `<body>`.
 
@@ -38,7 +38,7 @@ Score: 100 per ring, +1000 per level, a time bonus against par, and +500 for a f
 
 ## Features
 
-- 8 modern and 6 retro hand-built levels; clearing a level unlocks the next. Progress is saved per version.
+- 12 modern and 10 retro hand-built levels; clearing a level unlocks the next. Progress is saved per version.
 - Best score, unlocked levels, theme and sound preference saved in `localStorage`.
 - Light and dark themes (follows your system, with a manual toggle).
 - Responsive canvas, crisp on high-DPI screens; touch controls with safe-area support.

@@ -150,5 +150,90 @@
     L.push({ name: 'Gauntlet', par: 140, map: m.out() });
   })();
 
+
+  function thick(m, a, b, top, bottom) { for (var r = top; r <= bottom; r++) m.row(r, a, b, '#'); }
+
+  // 7 — Low Road (starts small)
+  (function () {
+    var m = mk(70, 12);
+    m.row(11, 0, 69, '#');
+    m.s(2, 10, 'S');
+    thick(m, 6, 18, 6, 9);                                    // tunnel: only a small ball fits
+    m.s(9, 10, 'o'); m.s(14, 10, 'o');
+    m.s(22, 10, 'P');
+    m.s(24, 10, '*');
+    m.col(27, 8, 10, '#'); m.col(28, 8, 10, '#'); m.s(27, 6, 'o');
+    m.s(32, 10, 'D');
+    thick(m, 35, 45, 6, 9);
+    m.s(38, 10, 'o'); m.s(42, 10, 'o');
+    m.s(48, 10, 'P');
+    m.s(50, 10, '*');
+    m.row(10, 53, 54, '^'); m.s(54, 7, 'o');
+    m.row(11, 58, 59, '.'); m.s(59, 8, 'o');
+    m.s(65, 10, 'E');
+    L.push({ name: 'Low Road', par: 70, size: 'small', map: m.out() });
+  })();
+
+  // 8 — Springs (vertical; ride the bounce blocks up, alternating sides)
+  (function () {
+    var m = mk(16, 24);
+    m.row(23, 0, 15, '#');
+    m.s(1, 22, 'S');
+    m.s(3, 23, 'B');
+    m.row(18, 1, 10, '='); m.s(8, 18, 'B'); m.s(3, 17, 'o'); m.s(5, 17, 'o');
+    m.row(13, 2, 11, '='); m.s(4, 13, 'B'); m.s(8, 12, 'o'); m.s(10, 12, 'o');
+    m.row(8, 3, 12, '='); m.s(9, 8, 'B'); m.s(5, 7, 'o'); m.s(7, 7, 'o');
+    m.row(3, 4, 13, '='); m.s(11, 2, 'E'); m.s(7, 2, 'o');
+    m.s(5, 22, '*');
+    L.push({ name: 'Springs', par: 80, map: m.out() });
+  })();
+
+  // 9 — Cross Stitch
+  (function () {
+    var m = mk(90, 14);
+    m.row(13, 0, 89, '#');
+    m.s(2, 12, 'S'); m.s(6, 12, 'o');
+    m.row(12, 14, 15, '^'); m.s(15, 9, 'o');
+    m.s(18, 12, '*');
+    m.s(22, 12, 'D');
+    thick(m, 25, 33, 8, 11);
+    m.s(28, 12, 'o'); m.s(31, 12, 'o');
+    m.s(36, 12, 'P');
+    m.s(40, 12, '#'); m.s(50, 12, '#'); m.s(45, 12, 'x'); m.s(45, 9, 'o');
+    m.row(13, 54, 55, '.'); m.s(55, 10, 'o');
+    m.s(58, 12, '*');
+    m.s(60, 12, 'D');
+    thick(m, 63, 70, 8, 11);
+    m.s(66, 12, 'o'); m.s(69, 12, 'o');
+    m.s(73, 12, 'P');
+    m.col(77, 10, 12, '#'); m.col(78, 10, 12, '#'); m.s(77, 7, 'o');
+    m.s(84, 8, '#'); m.s(84, 10, 'y');
+    m.s(88, 12, 'E');
+    L.push({ name: 'Cross Stitch', par: 110, map: m.out() });
+  })();
+
+  // 10 — Breath Held (starts small)
+  (function () {
+    var m = mk(110, 14);
+    m.row(13, 0, 109, '#');
+    m.s(2, 12, 'S');
+    thick(m, 5, 22, 8, 11);
+    m.s(9, 12, 'o'); m.s(14, 12, 'o'); m.s(19, 12, 'o');
+    m.s(26, 12, 'P'); m.s(28, 12, '*');
+    m.row(12, 31, 33, '^'); m.s(32, 9, 'o');
+    m.col(38, 10, 12, '#'); m.col(39, 10, 12, '#'); m.s(38, 7, 'o');
+    m.s(43, 12, 'D');
+    thick(m, 46, 56, 8, 11);
+    m.s(50, 12, 'o'); m.s(54, 12, 'o');
+    m.s(59, 12, 'P'); m.s(61, 12, '*');
+    m.s(65, 13, 'B'); m.row(7, 63, 68, '='); m.s(66, 6, 'o');
+    m.s(72, 12, '#'); m.s(82, 12, '#'); m.s(77, 12, 'x'); m.s(77, 9, 'o');
+    m.row(13, 86, 88, '.'); m.s(87, 10, 'o');
+    [93, 99].forEach(function (c) { m.s(c, 8, '#'); m.s(c, 10, 'y'); });
+    m.s(96, 12, 'o');
+    m.s(106, 12, 'E');
+    L.push({ name: 'Breath Held', par: 150, size: 'small', map: m.out() });
+  })();
+
   window.BOUNCE_LEVELS = L;
 })();
