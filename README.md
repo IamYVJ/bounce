@@ -45,14 +45,6 @@ Score: 100 per ring, +1000 per level, a time bonus against par, and +500 for a f
 - Respects `prefers-reduced-motion`. Optional tiny synthesized sound effects.
 - Auto-pauses when the tab loses focus.
 
-## Run locally
-
-Open `index.html`, or serve the folder:
-
-```
-python -m http.server
-```
-
 ## Level format
 
 Levels live in [`levels.js`](levels.js) (modern) and [`levels-retro.js`](levels-retro.js) (retro) as rows of text. Retro adds `P` (inflate pump) and `D` (deflate pump).
@@ -66,10 +58,6 @@ Levels live in [`levels.js`](levels.js) (modern) and [`levels-retro.js`](levels-
 | `^` / `v` | floor / ceiling spike | `S` / `E` | start / exit |
 
 Dev flags (on `modern.html` / `retro.html`): `?level=N` jumps straight to a level, `?debug` shows the FPS counter, `?hitboxes` outlines the ball and spike hitboxes.
-
-## Deploy
-
-Static site. Push to `main`, then Settings > Pages > Deploy from a branch > `main` / root.
 
 ## Tech
 
